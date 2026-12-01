@@ -66,6 +66,7 @@ def update_status(order_id: str, new_status: str) -> Order | None:
     for record in data_json:
         if record["id"] == order_id:
             record["status"] = new_status
+            order = Order.model_validate(record)
             json_storage.write_list(FILENAME, data_json)
-            return Order.model_validate(record)
+            return order
     return None
