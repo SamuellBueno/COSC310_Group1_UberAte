@@ -1,5 +1,8 @@
 from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 
+# every state an order can be in
+OrderStatus = Literal["placed", "preparing", "ready", "out_for_delivery", "delivered", "cancelled"]
 class OrderItem(BaseModel):
         menu_item_id: str = Field(min_length=1)
         name: str = Field(min_length=1)
@@ -20,10 +23,16 @@ class OrderCreate(BaseModel):
 
 class Order(OrderCreate):
         id: str = Field(min_length=1)
-        status: str
+        status: OrderStatus
         created_at: str #Saved as text
 
 class CheckoutRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_total: float = Field(ge=0)
+
+class StatusUpdate(BaseModel):
+    """What staff send to move an order to its next status"""
+    model_config = ConfigDict(extra="forbid")
+
+    status: OrderStatus

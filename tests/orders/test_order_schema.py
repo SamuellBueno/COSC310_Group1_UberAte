@@ -31,3 +31,7 @@ def test_order_create_with_id_is_denied():
 def test_order_requires_an_id():
     with pytest.raises(ValidationError):
         Order(status="placed", created_at="2026-11-18", customer_id="U1", restaurant_id="A1", restaurant_name="DonaldMac", items=ITEMS, total=20.0)
+
+def test_order_rejects_unknown_status():
+    with pytest.raises(ValidationError):
+        Order(id="O1", status="flying", created_at="2026-11-18", customer_id="U1", restaurant_id="A1", restaurant_name="DonaldMac", delivery_address="1 Test St", items=ITEMS, subtotal=20.0, delivery_fee=0.0, total=20.0)
