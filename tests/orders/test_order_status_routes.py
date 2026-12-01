@@ -85,3 +85,24 @@ def test_owner_cannot_cancel_once_preparing(client):
     set_status(client, order_id, "preparing")
     owner = sign_in(client, "owner.sushi@uberate.test")
     assert client.post(f"/orders/{order_id}/cancel", headers=owner).status_code == 409
+
+
+# admin
+def test_admin_sees_every_order(client):
+    order_id = place_order(client)
+    admin = sign_in(client, "admin@uberate.test")
+    assert [o["id"] for o in client.get("/orders", headers=admin).json()] == [order_id]
+
+def test_admin_can_open_any_order(client):
+    order_id = place_order(client)
+    admin = sign_in(client, "admin@uberate.test")
+    assert client.get(f"/orders/{order_id}", headers=admin).status_code == 200
+
+def test_admin_can_change_status(client):
+    order_id = place_order(client)
+    assert set_status(client, order_id, "preparing", "admin@uberate.test").json()["status"] == "preparing"
+
+def test_admin_can_cancel_a_placed_order(client):
+    order_id = place_order(client)
+    admin = sign_in(client, "admin@uberate.test")
+    assert client.post(f"/orders/{order_id}/cancel", headers=admin).status_code == 200

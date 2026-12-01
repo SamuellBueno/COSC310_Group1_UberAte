@@ -34,11 +34,14 @@ def list_orders_for(actor: User) -> list[Order]:
 
     orders = order_repository.load_orders()
 
+    if actor.role == "admin":
+        return list(reversed(orders))
+
     if actor.role == "restaurant_owner":
         my_ids = [r.id for r in restaurant_repository.load_restaurants() if r.owner_id == actor.id]
-        orders = [order for order in orders if order.restaurant_id in my_ids]
+        return list(reversed([order for order in orders if order.restaurant_id in my_ids]))
 
-    return list(reversed(orders))
+    raise PermissionDeniedError("You are not allowed to view orders.")
 
 def get_my_order(order_id: str, customer_id: str) -> Order:
     order = get_order(order_id)
