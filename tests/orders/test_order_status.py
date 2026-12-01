@@ -38,3 +38,12 @@ def test_delivered_and_cancelled_are_final():
         check_move("delivered", "cancelled")
     with pytest.raises(ConflictError):
         check_move("cancelled", "preparing")
+
+def test_cannot_move_to_same_status():
+    with pytest.raises(ConflictError):
+        check_move("preparing", "preparing")
+
+
+def test_unknown_status_raises_conflict():
+    with pytest.raises(ConflictError):
+        check_move("bogus", "placed")

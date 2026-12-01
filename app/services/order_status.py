@@ -11,5 +11,7 @@ ALLOWED_MOVES = {
 
 def check_move(current: str, new: str) -> None:
     """raise a 409 if an order can't go from current to new"""
+    if current not in ALLOWED_MOVES:
+        raise ConflictError(f"Unknown order status: {current}.")
     if new not in ALLOWED_MOVES[current]:
         raise ConflictError(f"An order that is {current} cannot become {new}.")
