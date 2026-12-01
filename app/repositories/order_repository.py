@@ -56,3 +56,13 @@ def delete(order_id: str) -> bool:
         return False
     json_storage.write_list(FILENAME, remaining)
     return True
+
+def update_status(order_id: str, new_status: str) -> Order | None:
+    """Change the status of one order and save it"""
+    data_json = json_storage.read_list(FILENAME)
+    for record in data_json:
+        if record["id"] == order_id:
+            record["status"] = new_status
+            json_storage.write_list(FILENAME, data_json)
+            return Order.model_validate(record)
+    return None

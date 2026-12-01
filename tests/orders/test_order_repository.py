@@ -1,6 +1,6 @@
 import pytest
 from app.core.errors import DataStoreError
-from app.repositories.order_repository import load_orders, get_by_id, list_by_customer, add
+from app.repositories.order_repository import load_orders, get_by_id, list_by_customer, add, update_status
 from app.schemas.order import Order, OrderCreate
 
 ITEMS = [{"menu_item_id": "M1", "name": "Burger", "unit_price": 10.0, "quantity": 2}]
@@ -58,3 +58,33 @@ def test_broken_record_raises_data_store_error(isolated_data):
 
     with pytest.raises(DataStoreError):
         load_orders()
+
+def test_update_status_changes_the_order():
+    order = add(make_order())
+
+    updated = update_status(order.id, "preparing")
+
+    assert updated is not None
+    assert updated.status == "preparing"
+
+def test_update_status_is_saved_to_json():
+    order = add(make_order())
+
+    update_status(order.id, "preparing")
+
+    saved = get_by_id(order.id)
+    assert saved is not None
+    assert saved.status == "preparing"
+
+def test_update_status_only_changes_that_order():
+    first = add(make_order())
+    second = add(make_order())
+
+    update_status(first.id, "preparing")
+
+    saved = get_by_id(second.id)
+    assert saved is not None
+    assert saved.status == "placed"
+
+def test_update_status_for_missing_order_returns_none():
+    assert update_status("id does not exist", "preparing") is None
