@@ -2,6 +2,7 @@ import pytest
 from app.core.errors import DataStoreError
 from app.repositories.order_repository import load_orders, get_by_id, list_by_customer, add, update_status
 from app.schemas.order import Order, OrderCreate
+from pydantic import ValidationError
 
 ITEMS = [{"menu_item_id": "M1", "name": "Burger", "unit_price": 10.0, "quantity": 2}]
 
@@ -88,3 +89,13 @@ def test_update_status_only_changes_that_order():
 
 def test_update_status_for_missing_order_returns_none():
     assert update_status("id does not exist", "preparing") is None
+
+def test_update_status_with_invalid_status_is_not_saved():
+    order = add(make_order())
+
+    with pytest.raises(ValidationError):
+        update_status(order.id, "flying")
+
+    saved = get_by_id(order.id)
+    assert saved is not None
+    assert saved.status == "placed"
