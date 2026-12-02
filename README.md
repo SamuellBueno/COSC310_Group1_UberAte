@@ -102,6 +102,17 @@ uvicorn app.main:app --reload
 | PATCH | `/customers/me` | Update the current customer's profile: name, phone, delivery address (customers only) |
 | DELETE | `/customers/me` | Close/deactivate the current customer's account (customers only) |
 
+### Delivery Management
+
+| Method | Path | Description |
+|--------|----------|-------------|
+| GET | `/drivers` | List drivers and their availability |
+| POST | `/deliveries` | Create a delivery for a ready order |
+| GET | `/deliveries/{delivery_id}` | Retrieve a delivery |
+| POST | `/deliveries/{delivery_id}/assign` | Assign an available driver |
+| POST | `/deliveries/{delivery_id}/start` | Start an assigned delivery |
+| POST | `/deliveries/{delivery_id}/complete` | Complete a delivery and release its driver |
+
 ## API documentation
 Once the app is running, open **`/docs`** in your browser
 (http://127.0.0.1:8000/docs) to see and try out the API.
