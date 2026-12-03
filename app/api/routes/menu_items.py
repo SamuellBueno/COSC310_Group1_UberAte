@@ -29,6 +29,8 @@ def get_menu_item(item_id: str):
     summary="Add a menu item",
     description="Adds a menu item to a restaurant's menu and the id comes from the server",
     responses={
+        401: {"description": "Not signed in"},
+        403: {"description": "Not an owner or admin, or not your restaurant"},
         404: {"description": "Restaurant not found"},
         409: {"description": "This menu already has a dish with that name"},
         201: {"description": "Everything went well. Item created"},
@@ -47,6 +49,8 @@ def add_menu_item(restaurant_id: str, payload: MenuItemCreate, user: User = Depe
     responses={
         200: {"description": "Item updated"},
         400: {"description": "Nothing to update"},
+        401: {"description": "Not signed in"},
+        403: {"description": "Not an owner or admin, or not your restaurant"},
         404: {"description": "Item not found"},
         409: {"description": "This menu already has an item with that name"},
     },
@@ -63,6 +67,8 @@ def update_menu_item(item_id: str, payload: MenuItemUpdate, user: User = Depends
     description="Marks a menu item inactive and unavailable instead of deleting it from storage.",
     responses={
         200: {"description": "Item deactivated"},
+        401: {"description": "Not signed in"},
+        403: {"description": "Not an owner or admin, or not your restaurant"},
         404: {"description": "Item not found"},
     },
 )
