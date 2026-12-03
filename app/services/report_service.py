@@ -1,7 +1,7 @@
 from app.services import pricing
 from app.repositories import order_repository
 from app.schemas.order import Order, OrderStatus
-from app.schemas.report import SalesSummary
+from app.schemas.report import SalesSummary, TopItem
 
 ALL_STATUSES: list[OrderStatus] = [
     "placed",
@@ -37,3 +37,24 @@ def build_summary(orders: list[Order]) -> SalesSummary:
 
 def get_summary() -> SalesSummary:
     return build_summary(order_repository.load_orders())
+
+def build_top_items(orders: list[Order]) -> list[TopItem]:
+    """Aggregate sold item quantities from delivered orders; break ties by name."""
+    sold: dict[str, int] = {}
+    names: dict[str, str] = {}
+
+    for order in _delivered(orders):
+        for item in order.items:
+            sold[item.menu_item_id] = sold.get(item.menu_item_id, 0) + item.quantity
+            names[item.menu_item_id] = item.name  # keeps the snapshot name from the order
+
+    items = [
+        TopItem(menu_item_id=item_id, name=names[item_id], quantity_sold=sold[item_id])
+        for item_id in sold
+    ]
+    items.sort(key=lambda item: (-item.quantity_sold, item.name))
+    return items
+
+
+def get_top_items() -> list[TopItem]:
+    return build_top_items(order_repository.load_orders())

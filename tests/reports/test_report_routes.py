@@ -52,3 +52,22 @@ def test_owner_cannot_open_reports(client):
 def test_customer_cannot_open_reports(client):
     alex = sign_in(client, "alex@uberate.test")
     assert client.get("/reports/summary", headers=alex).status_code == 403
+
+def test_top_items_on_an_empty_system_returns_empty_list(client):
+    admin = sign_in(client, "admin@uberate.test")
+    assert client.get("/reports/top-items", headers=admin).json() == []
+
+
+def test_top_items_reads_the_saved_orders(client, isolated_data):
+    save_delivered_order(isolated_data)
+    admin = sign_in(client, "admin@uberate.test")
+    top = client.get("/reports/top-items", headers=admin).json()
+    assert top == [{"menu_item_id": "M1", "name": "Dragon Roll", "quantity_sold": 2}]
+
+
+def test_top_items_does_not_change_the_orders_file(client, isolated_data):
+    save_delivered_order(isolated_data)
+    before = (isolated_data / "orders.json").read_text(encoding="utf-8")
+    admin = sign_in(client, "admin@uberate.test")
+    client.get("/reports/top-items", headers=admin)
+    assert (isolated_data / "orders.json").read_text(encoding="utf-8") == before

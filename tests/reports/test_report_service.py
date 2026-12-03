@@ -1,5 +1,5 @@
 from app.schemas.order import Order, OrderItem
-from app.services.report_service import build_summary
+from app.services.report_service import build_summary, build_top_items
 
 
 def make_order(
@@ -66,3 +66,36 @@ def test_summary_counts_every_status():
     assert counts["placed"] == 2
     assert counts["ready"] == 1
     assert counts["delivered"] == 0
+
+def test_top_items_with_no_orders_is_empty():
+    assert build_top_items([]) == []
+
+
+def test_top_items_adds_quantities_across_orders():
+    orders = [
+        make_order("O1", "delivered", items=[("M1", "Dragon Roll", 2)]),
+        make_order("O2", "delivered", items=[("M1", "Dragon Roll", 3)]),
+    ]
+    top = build_top_items(orders)
+    assert top[0].quantity_sold == 5
+
+
+def test_top_items_ignores_orders_that_are_not_delivered():
+    orders = [
+        make_order("O1", "cancelled", items=[("M1", "Dragon Roll", 9)]),
+        make_order("O2", "delivered", items=[("M2", "Miso Soup", 1)]),
+    ]
+    top = build_top_items(orders)
+    assert [t.menu_item_id for t in top] == ["M2"]
+
+
+def test_top_items_tie_is_sorted_by_name():
+    orders = [
+        make_order(
+            "O1",
+            "delivered",
+            items=[("M2", "Miso Soup", 2), ("M1", "Dragon Roll", 2)],
+        )
+    ]
+    top = build_top_items(orders)
+    assert [t.name for t in top] == ["Dragon Roll", "Miso Soup"]
