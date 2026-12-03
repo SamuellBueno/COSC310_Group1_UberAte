@@ -20,7 +20,11 @@ def get_restaurant(restaurant_id: str):
 
 @router.post(
     "/restaurants", response_model=Restaurant, status_code=201, summary="Create a Restaurant",
-    responses={409: {"description": "A restaurant with this name already exists"}}
+    responses={
+        401: {"description": "Not signed in"},
+        403: {"description": "Not an owner or admin"},
+        409: {"description": "A restaurant with this name already exists"},
+    }
 )
 def create_restaurant(restaurant_data: RestaurantCreate, user: User = Depends(require_manager)):
     return restaurant_service.create_restaurant(restaurant_data, user)
@@ -31,6 +35,8 @@ def create_restaurant(restaurant_data: RestaurantCreate, user: User = Depends(re
     summary="Update a Restaurant",
     responses={
         400: {"description": "Nothing to update"},
+        401: {"description": "Not signed in"},
+        403: {"description": "Not an owner or admin, or not your restaurant"},
         404: {"description": "Restaurant not found"},
         409: {"description": "A restaurant with this name already exists"},
     },
