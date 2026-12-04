@@ -71,3 +71,16 @@ def test_top_items_does_not_change_the_orders_file(client, isolated_data):
     admin = sign_in(client, "admin@uberate.test")
     client.get("/reports/top-items", headers=admin)
     assert (isolated_data / "orders.json").read_text(encoding="utf-8") == before
+
+def test_unauthenticated_user_cannot_open_top_items(client):
+    assert client.get("/reports/top-items").status_code == 401
+
+
+def test_owner_cannot_open_top_items(client):
+    owner = sign_in(client, "owner.sushi@uberate.test")
+    assert client.get("/reports/top-items", headers=owner).status_code == 403
+
+
+def test_customer_cannot_open_top_items(client):
+    alex = sign_in(client, "alex@uberate.test")
+    assert client.get("/reports/top-items", headers=alex).status_code == 403
