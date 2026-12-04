@@ -13,3 +13,8 @@ class TopItem(BaseModel):
     name: str
     quantity_sold: int
 
+class RestaurantRevenue(BaseModel):
+    restaurant_id: str
+    restaurant_name: str
+    delivered_orders: int
+    revenue: float

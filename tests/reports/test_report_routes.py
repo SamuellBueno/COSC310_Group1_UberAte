@@ -84,3 +84,43 @@ def test_owner_cannot_open_top_items(client):
 def test_customer_cannot_open_top_items(client):
     alex = sign_in(client, "alex@uberate.test")
     assert client.get("/reports/top-items", headers=alex).status_code == 403
+
+def test_restaurant_revenue_on_an_empty_system_returns_empty_list(client):
+    admin = sign_in(client, "admin@uberate.test")
+    assert client.get("/reports/restaurants", headers=admin).json() == []
+
+
+def test_restaurant_revenue_reads_the_saved_orders(client, isolated_data):
+    save_delivered_order(isolated_data)
+    admin = sign_in(client, "admin@uberate.test")
+    rows = client.get("/reports/restaurants", headers=admin).json()
+    assert rows == [
+        {
+            "restaurant_id": "A1",
+            "restaurant_name": "Kelowna Sushi",
+            "delivered_orders": 1,
+            "revenue": 31.99,
+        }
+    ]
+
+
+def test_restaurant_revenue_does_not_change_the_orders_file(client, isolated_data):
+    save_delivered_order(isolated_data)
+    before = (isolated_data / "orders.json").read_text(encoding="utf-8")
+    admin = sign_in(client, "admin@uberate.test")
+    client.get("/reports/restaurants", headers=admin)
+    assert (isolated_data / "orders.json").read_text(encoding="utf-8") == before
+
+
+def test_unauthenticated_user_cannot_open_restaurant_revenue(client):
+    assert client.get("/reports/restaurants").status_code == 401
+
+
+def test_owner_cannot_open_restaurant_revenue(client):
+    owner = sign_in(client, "owner.sushi@uberate.test")
+    assert client.get("/reports/restaurants", headers=owner).status_code == 403
+
+
+def test_customer_cannot_open_restaurant_revenue(client):
+    alex = sign_in(client, "alex@uberate.test")
+    assert client.get("/reports/restaurants", headers=alex).status_code == 403
