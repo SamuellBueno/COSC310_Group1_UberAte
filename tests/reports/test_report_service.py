@@ -1,5 +1,5 @@
 from app.schemas.order import Order, OrderItem
-from app.services.report_service import build_summary, build_top_items
+from app.services.report_service import build_summary, build_top_items, build_restaurant_revenue
 
 
 def make_order(
@@ -92,6 +92,42 @@ def test_top_items_tie_is_sorted_by_name():
     ]
     top = build_top_items(orders)
     assert [t.name for t in top] == ["Dragon Roll", "Miso Soup"]
+
+def test_restaurant_revenue_with_no_orders_is_empty():
+    assert build_restaurant_revenue([]) == []
+
+
+def test_restaurant_revenue_groups_by_restaurant():
+    orders = [
+        make_order("O1", "delivered", "A1", "Kelowna Sushi", total=20.0),
+        make_order("O2", "delivered", "A1", "Kelowna Sushi", total=10.0),
+        make_order("O3", "delivered", "A4", "Pizza Lair", total=50.0),
+    ]
+    rows = build_restaurant_revenue(orders)
+    assert [r.restaurant_name for r in rows] == ["Pizza Lair", "Kelowna Sushi"]
+    assert rows[1].delivered_orders == 2
+    assert rows[1].revenue == 30.0
+
+
+def test_restaurant_revenue_ignores_non_delivered_orders():
+    orders = [
+        make_order("O1", "cancelled", "A1", "Kelowna Sushi", total=40.0),
+        make_order("O2", "placed", "A4", "Pizza Lair", total=25.0),
+        make_order("O3", "delivered", "A1", "Kelowna Sushi", total=15.0),
+    ]
+    rows = build_restaurant_revenue(orders)
+    assert len(rows) == 1
+    assert rows[0].restaurant_id == "A1"
+    assert rows[0].revenue == 15.0
+
+
+def test_restaurant_revenue_tie_is_sorted_by_name():
+    orders = [
+        make_order("O1", "delivered", "A4", "Pizza Lair", total=20.0),
+        make_order("O2", "delivered", "A1", "Kelowna Sushi", total=20.0),
+    ]
+    rows = build_restaurant_revenue(orders)
+    assert [r.restaurant_name for r in rows] == ["Kelowna Sushi", "Pizza Lair"]
     
 
 def test_summary_with_no_orders_is_all_zeros():

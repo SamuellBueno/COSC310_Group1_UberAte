@@ -1,7 +1,7 @@
 from app.services import pricing
 from app.repositories import order_repository
 from app.schemas.order import Order, OrderStatus
-from app.schemas.report import SalesSummary, TopItem
+from app.schemas.report import SalesSummary, TopItem, RestaurantRevenue
 
 ALL_STATUSES: list[OrderStatus] = [
     "placed",
@@ -58,3 +58,31 @@ def build_top_items(orders: list[Order]) -> list[TopItem]:
 
 def get_top_items() -> list[TopItem]:
     return build_top_items(order_repository.load_orders())
+
+def build_restaurant_revenue(orders: list[Order]) -> list[RestaurantRevenue]:
+    """Group delivered orders and revenue by restaurant; break ties by restaurant name."""
+    counts: dict[str, int] = {}
+    revenue: dict[str, pricing.Decimal] = {}
+    names: dict[str, str] = {}
+
+    for order in _delivered(orders):
+        rid = order.restaurant_id
+        counts[rid] = counts.get(rid, 0) + 1
+        revenue[rid] = revenue.get(rid, pricing.money(0)) + pricing.money(order.total)
+        names[rid] = order.restaurant_name
+
+    rows = [
+        RestaurantRevenue(
+            restaurant_id=rid,
+            restaurant_name=names[rid],
+            delivered_orders=counts[rid],
+            revenue=float(revenue[rid]),
+        )
+        for rid in counts
+    ]
+    rows.sort(key=lambda row: (-row.revenue, row.restaurant_name))
+    return rows
+
+
+def get_restaurant_revenue() -> list[RestaurantRevenue]:
+    return build_restaurant_revenue(order_repository.load_orders())
