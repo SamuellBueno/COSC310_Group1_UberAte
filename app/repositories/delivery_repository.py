@@ -32,6 +32,14 @@ def get_active_for_order(order_id: str) -> Delivery | None:
     return None
 
 
+def get_by_order_id(order_id: str) -> Delivery | None:
+    """Return the most recent delivery for an order, or None if not found."""
+    for delivery in reversed(load_deliveries()):
+        if delivery.order_id == order_id:
+            return delivery
+    return None
+
+
 def add(order_id: str) -> Delivery:
     """Create and save a new pending delivery."""
     records = json_storage.read_list(FILENAME)

@@ -84,3 +84,6 @@ def test_owner_cannot_open_top_items(client):
 def test_customer_cannot_open_top_items(client):
     alex = sign_in(client, "alex@uberate.test")
     assert client.get("/reports/top-items", headers=alex).status_code == 403
+
+def test_unauthenticated_user_cannot_open_reports(client):
+    assert client.get("/reports/summary").status_code == 401
