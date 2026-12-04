@@ -43,3 +43,9 @@ def require_manager(user: User = Depends(get_current_user)) -> User:
     if user.role not in ("restaurant_owner", "admin"):
         raise PermissionDeniedError("Only restaurant owners and admins can do this")
     return user
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    """Only admins can access platform-wide reports."""
+    if user.role != "admin":
+        raise PermissionDeniedError("Only admins can do this")
+    return user

@@ -1,0 +1,9 @@
+from pydantic import BaseModel
+
+
+class SalesSummary(BaseModel):
+    """Platform-wide order counts by status and revenue from delivered orders."""
+    delivered_orders: int
+    cancelled_orders: int
+    revenue: float
+    orders_by_status: dict[str, int]

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from app.api.routes import health, restaurants, menu_items, authentication, customers, cart, checkout, orders, deliveries
+from app.api.routes import health, restaurants, menu_items, authentication, customers, cart, checkout, orders, deliveries, reports
 from app.core.errors import *
 
 app = FastAPI(title = "UberAte")
@@ -14,6 +14,7 @@ app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(checkout.router)
 app.include_router(deliveries.router)
+app.include_router(reports.router)
 
 app.mount("/ui", StaticFiles(directory="frontend", html=True), name="ui")
 
