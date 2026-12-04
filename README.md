@@ -3,48 +3,164 @@
 COSC 310 team term project. A food-delivery backend built with FastAPI,
 following a layered architecture (Route → Service → Repository → JSON).
 
-## Requirements
+## Dockerized Release (Milestone 3)
+
+The application is available as two Docker images:
+- `uberate-frontend:m3` — Nginx frontend
+- `uberate-backend:m3` — FastAPI backend
+
+Docker Compose connects the frontend and backend and provides persistent JSON data storage through a Docker-managed volume.
+
+### Prerequisites
+
+- Docker Desktop or Docker Engine with Docker Compose
+- The submitted `frontend-m3.tar` and `backend-m3.tar` image files
+- The repository containing `docs/milestone3/docker-compose.yml`
+
+Ensure Docker is running before proceeding.
+
+### 1. Load the submitted Docker images
+
+From the directory containing the downloaded image files, run:
+
+```bash
+docker load -i frontend-m3.tar
+docker load -i backend-m3.tar
+```
+
+### 2. Start the application
+
+From the repository root, run:
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml up -d --no-build
+```
+
+No manual installation of Python dependencies or rebuilding of Docker images is required.
+
+### 3. Verify the containers
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml ps
+```
+
+Both the frontend and backend containers should be running.
+
+### 4. Access the application
+
+| Component | URL |
+|---|---|
+| Frontend | http://localhost:8080/ui/ |
+| Backend API | http://localhost:8000 |
+| Swagger API Documentation | http://localhost:8000/docs |
+| Backend Health Check | http://localhost:8000/health |
+
+### Demonstration Accounts
+
+All demonstration accounts use the password `Password123!`.
+
+| Role | Email |
+|---|---|
+| Customer | alex@uberate.test |
+| Customer | blake@uberate.test |
+| Restaurant Owner | owner.sushi@uberate.test |
+| Restaurant Owner | owner.pizza@uberate.test |
+| Administrator | admin@uberate.test |
+
+### Persistent Data
+
+The backend image includes the initial JSON demonstration data. On first startup, Docker initializes a named volume with this data.
+
+Changes made during application use persist across container restarts and do not modify the repository's local JSON files.
+
+### Stop the application
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml down
+```
+
+### Reset demonstration data
+
+To remove all application changes and restore the initial demonstration data:
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml down -v
+docker compose -f docs/milestone3/docker-compose.yml up -d --no-build
+```
+
+Warning: This permanently deletes the application's Docker data volume.
+
+### Build from source (Developers Only)
+
+Developers can rebuild the Docker images from the repository root:
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml build
+docker compose -f docs/milestone3/docker-compose.yml up -d --no-build
+```
+
+This step is not required when using the submitted Docker images.
+
+---
+
+## Local Development
+The following instructions are for developers running the application directly from the source code without Docker.
+
+### Requirements
+
 - Python 3.12 or newer (developed and tested with 3.14)
 
-## Setup
-
-### 1. Clone the repository
+### Setup
+#### 1. Clone the repository
 
 git clone https://github.com/SamuellBueno/COSC310_Group1_UberAte.git
 
 cd COSC310_Group1_UberAte
 
 
-### 2. Create and activate a virtual environment
+#### 2. Create and activate a virtual environment
 Windows (PowerShell):
 
+```powershell
 py -m venv .venv
+```
 
 or
 
+```powershell
 python -m venv .venv
+```
 
 then
 
+```powershell
 .venv\Scripts\Activate.ps1
+```
 
 macOS / Linux:
 
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
 
 You should see `(.venv)` at the start of your prompt.
 
-### 3. Install dependencies
+#### 3. Install dependencies
 
+```bash
 pip install -r requirements.txt
+```
 
-## Run the application
+### Run the application
 
+```bash
 uvicorn app.main:app --reload
+```
+- Frontend: http://127.0.0.1:8000/ui/
+- Swagger API Documentation: http://127.0.0.1:8000/docs
 
-
-
+---
 
 ## API endpoints
 
@@ -92,8 +208,9 @@ uvicorn app.main:app --reload
 | Method | Path | Description |
 |---|---|---|
 | POST | `/checkout` | Place an order from the current cart (customers only) |
-| GET | `/orders` | List all orders placed by the current customer (customers only) |
-| GET | `/orders/{order_id}` | Get the details of a specific order (customers only) |
+| GET | `/orders` | List orders accessible to the signed-in user |
+| GET | `/orders/{order_id}` | Retrieve the details of a specific order |
+| PATCH | `/orders/{order_id}/status` | Update the status of an order |
 
 ### Customer Profile
 | Method | Path | Description |
@@ -103,7 +220,6 @@ uvicorn app.main:app --reload
 | DELETE | `/customers/me` | Close/deactivate the current customer's account (customers only) |
 
 ### Delivery Management
-
 | Method | Path | Description |
 |--------|----------|-------------|
 | GET | `/drivers` | List drivers and their availability |
@@ -113,6 +229,20 @@ uvicorn app.main:app --reload
 | POST | `/deliveries/{delivery_id}/start` | Start an assigned delivery |
 | POST | `/deliveries/{delivery_id}/complete` | Complete a delivery and release its driver |
 | GET | `/orders/{order_id}/delivery` | Retrieve the delivery associated with an order |
+
+### Reporting
+All reporting endpoints require an administrator account.
+Reports are read-only and calculated from persisted order data.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/reports/summary` | Retrieve revenue and order counts grouped by status |
+| GET | `/reports/top-items` | Retrieve the most-ordered menu items |
+| GET | `/reports/restaurants` | Retrieve revenue grouped by restaurant |
+
+Reporting is accessible through Swagger at http://localhost:8000/docs.
+Users must authenticate as an administrator to access these endpoints.
+There is no dedicated reporting page in the frontend.
 
 ## API documentation
 Once the app is running, open **`/docs`** in your browser
@@ -136,6 +266,9 @@ The application serves a cohesive, responsive frontend under the `/ui` path pref
 ### Restaurant Management
 - **Management**: [http://127.0.0.1:8000/ui/manage.html](http://127.0.0.1:8000/ui/manage.html) — Create and update restaurants and menu items (restaurant owners and admin only).
 
+### Delivery Management
+- **Delivery Management**: [http://127.0.0.1:8000/ui/orders.html](http://127.0.0.1:8000/ui/orders.html) — Create deliveries, assign available drivers, and start and complete deliveries through individual order details (restaurant owners and admin only).
+
 ## Data
 The seed data lives in `data/`:
 - `data/users.json` — Customer, restaurant owner, and admin accounts
@@ -144,6 +277,8 @@ The seed data lives in `data/`:
 - `data/sessions.json` — Active user sessions
 - `data/carts.json` — Customer shopping carts
 - `data/orders.json` — Placed orders with items, totals, and delivery addresses
+- `data/drivers.json` — Delivery drivers and their availability
+- `data/deliveries.json` — Delivery records, assigned drivers, associated orders, and delivery statuses
 
 You can point the app at a different data folder by setting the
 `COSC310_DATA_DIR` environment variable. If you don't set it, the app
@@ -154,7 +289,7 @@ With the virtual environment active, from the project root, run:
 
 pytest -v
 
-or 
+or
 
 pytest -q
 
@@ -181,71 +316,35 @@ In `/docs`, sign in with `/auth/login`, copy the `session_id`, and paste it into
 **Where it's enforced:** passwords are hashed in `app/core/security.py`; who is calling and their role are checked in `app/api/role_checks.py`; which restaurant an owner may change is checked in the services.
 
 ## Repository structure
-```
+
+```text
 |- app/
 |   |- api/
-|   |   |- role_checks.py
 |   |   |- routes/
-|   |   |   |- authentication.py
-|   |   |   |- cart.py
-|   |   |   |- checkout.py
-|   |   |   |- customers.py
-|   |   |   |- health.py
-|   |   |   |- menu_items.py
-|   |   |   |- orders.py
-|   |   |   |- restaurants.py
+|   |   |- role_checks.py
 |   |- core/
-|   |   |- config.py
-|   |   |- errors.py
-|   |   |- security.py
 |   |- repositories/
-|   |   |- cart_repository.py
-|   |   |- json_storage.py
-|   |   |- menu_item_repository.py
-|   |   |- order_repository.py
-|   |   |- restaurant_repository.py
-|   |   |- session_repository.py
-|   |   |- user_repository.py
 |   |- schemas/
-|   |   |- cart.py
-|   |   |- menu_item.py
-|   |   |- order.py
-|   |   |- restaurant.py
-|   |   |- user.py
 |   |- services/
-|   |   |- authentication_service.py
-|   |   |- cart_service.py
-|   |   |- checkout_service.py
-|   |   |- customer_service.py
-|   |   |- menu_service.py
-|   |   |- order_service.py
-|   |   |- pricing.py
-|   |   |- restaurant_service.py
 |   |- main.py
 |- data/
 |   |- carts.json
+|   |- deliveries.json
+|   |- drivers.json
 |   |- menu_items.json
 |   |- orders.json
 |   |- restaurants.json
 |   |- sessions.json
 |   |- users.json
 |- docs/
+|   |- milestone3/
+|   |   |- Dockerfile.backend
+|   |   |- Dockerfile.frontend
+|   |   |- docker-compose.yml
+|   |   |- nginx.conf
 |   |- PROVENANCE.md
 |- frontend/
 |   |- js/
-|   |   |- account-nav.js
-|   |   |- account.js
-|   |   |- api.js
-|   |   |- cart.js
-|   |   |- checkout.js
-|   |   |- format.js
-|   |   |- manage-menu.js
-|   |   |- manage-restaurant.js
-|   |   |- menu.js
-|   |   |- orders.js
-|   |   |- restaurant.js
-|   |   |- restaurants.js
-|   |   |- signin.js
 |   |- account.html
 |   |- cart.html
 |   |- checkout.html
@@ -257,41 +356,21 @@ In `/docs`, sign in with `/auth/login`, copy the `session_id`, and paste it into
 |   |- signin.html
 |   |- styles.css
 |- scrum/
-|   |- SPRINT-Planning.md
-|   |- team-agreement.md
 |- tests/
 |   |- cart/
-|   |   |- test_add_cart_item.py
-|   |   |- test_cart_repository.py
+|   |- customers/
+|   |- deliveries/
 |   |- frontend/
-|   |   |- test_frontend.py
 |   |- menu/
-|   |   |- test_menu_add.py
-|   |   |- test_menu_browsing.py
-|   |   |- test_menu_item_repository.py
-|   |   |- test_menu_item_schema.py
-|   |   |- test_menu_update.py
 |   |- orders/
-|   |   |- test_checkout_integration.py
-|   |   |- test_checkout_route.py
-|   |   |- test_checkout_service.py
-|   |   |- test_order_repository.py
-|   |   |- test_order_routes.py
-|   |   |- test_order_schema.py
+|   |- reports/
 |   |- restaurants/
-|   |   |- test_restaurant_repository.py
-|   |   |- test_restaurant_routes.py
-|   |   |- test_restaurant_schema.py
-|   |   |- test_restaurant_service.py
 |   |- structure/
-|   |   |- test_config.py
-|   |   |- test_data_integrity.py
-|   |   |- test_health.py
-|   |   |- test_json_storage.py
+|   |- users/
 |   |- conftest.py
+|- .dockerignore
 |- .gitignore
 |- pytest.ini
 |- README.md
 |- requirements.txt
 ```
-

@@ -1,0 +1,23 @@
+services:
+  backend:
+    image: uberate-backend:m3
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/Dockerfile.backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - uberate-data:/app/data
+
+  frontend:
+    image: uberate-frontend:m3
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/Dockerfile.frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  uberate-data:
