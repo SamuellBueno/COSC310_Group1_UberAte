@@ -374,3 +374,130 @@ def test_complete_delivery(client, owner_headers):
 
     drivers = client.get("/drivers", headers=owner_headers).json()
     assert drivers[0]["is_available"] is True
+
+
+# Delivery retrieval by order ID tests
+
+def test_get_delivery_by_order_id(client):
+    """Verify that an owner can retrieve a delivery by order ID."""
+    order_id = ready_order(client)
+    delivery = create(client, order_id)
+    assert delivery.status_code == 201
+
+    owner = sign_in(client, "owner.sushi@uberate.test")
+    response = client.get(
+        f"/orders/{order_id}/delivery", headers=owner
+    )
+
+    assert response.status_code == 200
+    assert response.json() == delivery.json()
+
+
+def test_get_delivery_by_order_id_as_admin(client):
+    """Verify that an admin can retrieve a delivery by order ID."""
+    order_id = ready_order(client)
+    delivery = create(client, order_id)
+    assert delivery.status_code == 201
+
+    admin = sign_in(client, "admin@uberate.test")
+    response = client.get(
+        f"/orders/{order_id}/delivery", headers=admin
+    )
+
+    assert response.status_code == 200
+    assert response.json() == delivery.json()
+
+
+def test_get_delivery_by_order_id_no_delivery(client):
+    """Verify that an order without a delivery returns 404."""
+    order_id = ready_order(client)
+    owner = sign_in(client, "owner.sushi@uberate.test")
+
+    response = client.get(
+        f"/orders/{order_id}/delivery", headers=owner
+    )
+
+    assert response.status_code == 404
+
+
+def test_other_owner_cannot_get_delivery_by_order_id(client):
+    """Verify that owners cannot retrieve another restaurant's delivery."""
+    order_id = ready_order(client)
+    assert create(client, order_id).status_code == 201
+
+    owner = sign_in(client, "owner.pizza@uberate.test")
+
+    response = client.get(
+        f"/orders/{order_id}/delivery",
+        headers=owner,
+    )
+
+    assert response.status_code == 403
+
+
+def test_customer_cannot_get_delivery_by_order_id(client):
+    """Verify that customers cannot retrieve deliveries by order ID."""
+    order_id = ready_order(client)
+    assert create(client, order_id).status_code == 201
+
+    customer = sign_in(client, "alex@uberate.test")
+
+    response = client.get(
+        f"/orders/{order_id}/delivery",
+        headers=customer,
+    )
+
+    assert response.status_code == 403
+
+
+def test_unauthenticated_user_cannot_get_delivery_by_order_id(client):
+    """Verify that unauthenticated users cannot retrieve deliveries."""
+    response = client.get("/orders/O1/delivery")
+
+    assert response.status_code == 401
+
+
+def test_get_delivery_by_unknown_order_id(client, owner_headers):
+    """Verify that an unknown order ID returns 404."""
+    response = client.get(
+        "/orders/O999/delivery",
+        headers=owner_headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_get_completed_delivery_by_order_id(client, owner_headers):
+    """Verify that completed deliveries can be retrieved by order ID."""
+    order_id = ready_order(client)
+    delivery = create(client, order_id)
+    assert delivery.status_code == 201
+    delivery_id = delivery.json()["id"]
+
+    assigned = client.post(
+        f"/deliveries/{delivery_id}/assign",
+        json={"driver_id": "D1"},
+        headers=owner_headers,
+    )
+    assert assigned.status_code == 200
+
+    started = client.post(
+        f"/deliveries/{delivery_id}/start",
+        headers=owner_headers,
+    )
+    assert started.status_code == 200
+
+    completed = client.post(
+        f"/deliveries/{delivery_id}/complete",
+        headers=owner_headers,
+    )
+    assert completed.status_code == 200
+
+    response = client.get(
+        f"/orders/{order_id}/delivery",
+        headers=owner_headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == completed.json()
+    assert response.json()["status"] == "completed"

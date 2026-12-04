@@ -46,6 +46,18 @@ def get_delivery(delivery_id: str, actor: User) -> Delivery:
     return delivery
 
 
+def get_delivery_for_order(order_id: str, actor: User) -> Delivery:
+    """Retrieve an order's delivery after verifying access permissions."""
+    order_service.get_order_for(order_id, actor)
+
+    delivery = delivery_repository.get_by_order_id(order_id)
+
+    if delivery is None:
+        raise NotFoundError(f"No delivery exists for order '{order_id}'.")
+
+    return delivery
+
+
 def assign_driver(delivery_id: str, driver_id: str, actor: User) -> Delivery:
     """Assign an available driver to a pending delivery."""
     delivery = _get_delivery_or_404(delivery_id)

@@ -165,6 +165,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const order = await apiGet(`/orders/${encodeURIComponent(orderId)}`);
         statusMessage.style.display = "none";
         container.replaceChildren(renderDetail(order));
+
+        if (isStaff()) {
+          const deliverySection = await renderDeliveryManagement(order, load);
+          container.appendChild(deliverySection);
+        }
+
         return;
       }
       if (isStaff()) {
