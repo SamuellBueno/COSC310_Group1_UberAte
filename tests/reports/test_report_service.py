@@ -66,3 +66,17 @@ def test_summary_counts_every_status():
     assert counts["placed"] == 2
     assert counts["ready"] == 1
     assert counts["delivered"] == 0
+    
+
+def test_summary_with_no_orders_is_all_zeros():
+    summary = build_summary([])
+    assert summary.revenue == 0.0
+    assert summary.delivered_orders == 0
+    assert summary.orders_by_status == {
+        "placed": 0,
+        "preparing": 0,
+        "ready": 0,
+        "out_for_delivery": 0,
+        "delivered": 0,
+        "cancelled": 0,
+    }
