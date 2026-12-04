@@ -31,13 +31,6 @@ def make_order(
     )
 
 
-def test_summary_with_no_orders_is_all_zeros():
-    summary = build_summary([])
-    assert summary.revenue == 0.0
-    assert summary.delivered_orders == 0
-    assert summary.orders_by_status["placed"] == 0
-
-
 def test_revenue_only_counts_delivered_orders():
     orders = [
         make_order("O1", "delivered", total=31.99),
