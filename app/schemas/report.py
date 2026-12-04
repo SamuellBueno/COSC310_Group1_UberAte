@@ -7,3 +7,9 @@ class SalesSummary(BaseModel):
     cancelled_orders: int
     revenue: float
     orders_by_status: dict[str, int]
+
+class TopItem(BaseModel):
+    menu_item_id: str
+    name: str
+    quantity_sold: int
+
