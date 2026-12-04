@@ -66,3 +66,32 @@ def test_update_delivery():
 def test_update_nonexistent_delivery():
     """Verify that updating an unknown delivery returns None."""
     assert delivery_repository.update("DL999", "assigned", "D1") is None
+
+
+def test_get_by_order_id():
+    """Verify that a delivery can be retrieved by its order ID."""
+    delivery = delivery_repository.add("O1")
+
+    result = delivery_repository.get_by_order_id("O1")
+
+    assert result == delivery
+
+
+def test_get_by_order_id_not_found():
+    """Verify that an unknown order ID returns None."""
+    result = delivery_repository.get_by_order_id("O999")
+
+    assert result is None
+
+
+def test_get_by_order_id_returns_completed_delivery():
+    """Verify that completed deliveries can be retrieved by order ID."""
+    delivery = delivery_repository.add("O1")
+    completed = delivery_repository.update(
+        delivery.id, "completed", "D1"
+    )
+
+    result = delivery_repository.get_by_order_id("O1")
+
+    assert result == completed
+    assert result.status == "completed"

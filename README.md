@@ -112,6 +112,7 @@ uvicorn app.main:app --reload
 | POST | `/deliveries/{delivery_id}/assign` | Assign an available driver |
 | POST | `/deliveries/{delivery_id}/start` | Start an assigned delivery |
 | POST | `/deliveries/{delivery_id}/complete` | Complete a delivery and release its driver |
+| GET | `/orders/{order_id}/delivery` | Retrieve the delivery associated with an order |
 
 ## API documentation
 Once the app is running, open **`/docs`** in your browser

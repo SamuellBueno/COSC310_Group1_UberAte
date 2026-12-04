@@ -60,6 +60,24 @@ def get_delivery(
     return delivery_service.get_delivery(delivery_id, current_user)
 
 
+@router.get(
+    "/orders/{order_id}/delivery",
+    response_model=Delivery,
+    summary="Retrieve a delivery by order ID",
+    responses={
+        401: {"description": "Not signed in"},
+        403: {"description": "Not authorized to access this order"},
+        404: {"description": "Order or delivery does not exist"},
+    },
+)
+def get_delivery_for_order(
+    order_id: str,
+    current_user: User = Depends(require_manager),
+):
+    """Retrieve the delivery associated with an order."""
+    return delivery_service.get_delivery_for_order(order_id, current_user)
+
+
 @router.post(
     "/deliveries/{delivery_id}/assign",
     response_model=Delivery,
