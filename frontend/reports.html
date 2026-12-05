@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UberAte - Admin Reports</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Restaurants</a>
+    <a href="menu.html">Menus</a>
+    <a href="manage.html">Manage</a>
+    <a href="cart.html">Cart (<span id="nav-cart-count">0</span>)</a>
+    <a href="orders.html">My Orders</a>
+    <a href="reports.html">Reports</a>
+  </nav>
+
+  <header>
+    <p class="eyebrow">Admin Dashboard</p>
+    <h1>Platform sales &amp; reports.</h1>
+    <p class="lede">Live revenue, order status breakdown, and top-selling items.</p>
+  </header>
+
+  <main id="reports-container">
+    <div id="reports-status" class="empty-message">Loading reports...</div>
+
+    <div id="reports-content" hidden>
+      <section class="category-section" id="summary-section">
+        <h2 class="category-title">Sales Summary</h2>
+        <div id="summary-cards"></div>
+      </section>
+
+      <section class="category-section" id="restaurants-section">
+        <h2 class="category-title">Revenue by Restaurant</h2>
+        <div id="restaurant-revenue-list"></div>
+      </section>
+
+      <section class="category-section" id="top-items-section">
+        <h2 class="category-title">Most-Ordered Menu Items</h2>
+        <div id="top-items-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/account-nav.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>
