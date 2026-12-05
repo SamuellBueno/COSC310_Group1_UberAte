@@ -113,9 +113,10 @@ The following instructions are for developers running the application directly f
 ### Setup
 #### 1. Clone the repository
 
+```bash
 git clone https://github.com/SamuellBueno/COSC310_Group1_UberAte.git
-
 cd COSC310_Group1_UberAte
+```
 
 
 #### 2. Create and activate a virtual environment
@@ -153,6 +154,8 @@ pip install -r requirements.txt
 ```
 
 ### Run the application
+
+Run this from the repository root (the app looks for the `frontend/` folder there):
 
 ```bash
 uvicorn app.main:app --reload
@@ -193,24 +196,24 @@ uvicorn app.main:app --reload
 | POST | `/restaurants/{restaurant_id}/menu-items` | Add a menu item to a restaurant (owner or admin only) |
 | PATCH | `/menu-items/{item_id}` | Update a menu item (owner of that restaurant or admin only) |
 | POST | `/menu-items/{item_id}/deactivate` | Soft-delete a menu item (owner or admin only) |
-| DELETE | `/menu-items/{item_id}` | Permanently delete a menu item (owner or admin only) |
 
 ### Shopping Cart
 | Method | Path | Description |
 |---|---|---|
 | GET | `/cart` | View the current customer's shopping cart (customers only) |
 | POST | `/cart/items` | Add an item to the cart (customers only) |
-| PATCH | `/cart/items/{item_id}` | Update the quantity of an item in the cart (customers only) |
-| DELETE | `/cart/items/{item_id}` | Remove an item from the cart (customers only) |
+| PATCH | `/cart/items/{menu_item_id}` | Update the quantity of an item in the cart (customers only) |
+| DELETE | `/cart/items/{menu_item_id}` | Remove an item from the cart (customers only) |
 | DELETE | `/cart` | Clear the entire cart (customers only) |
 
 ### Checkout & Orders
 | Method | Path | Description |
 |---|---|---|
 | POST | `/checkout` | Place an order from the current cart (customers only) |
-| GET | `/orders` | List orders accessible to the signed-in user |
+| GET | `/orders` | List orders accessible to the signed-in user (customers see their own, owners see their restaurants', admin sees all) |
 | GET | `/orders/{order_id}` | Retrieve the details of a specific order |
-| PATCH | `/orders/{order_id}/status` | Update the status of an order |
+| PATCH | `/orders/{order_id}/status` | Move an order to `preparing` or `ready` (owner of that restaurant or admin only) |
+| POST | `/orders/{order_id}/cancel` | Cancel an order. Customers can cancel their own order while it is `placed`; the owner of that restaurant or admin can also cancel a `placed` order |
 
 ### Customer Profile
 | Method | Path | Description |
@@ -220,8 +223,10 @@ uvicorn app.main:app --reload
 | DELETE | `/customers/me` | Close/deactivate the current customer's account (customers only) |
 
 ### Delivery Management
+All delivery endpoints require a restaurant owner or administrator account.
+
 | Method | Path | Description |
-|--------|----------|-------------|
+|---|---|---|
 | GET | `/drivers` | List drivers and their availability |
 | POST | `/deliveries` | Create a delivery for a ready order |
 | GET | `/deliveries/{delivery_id}` | Retrieve a delivery |
@@ -236,9 +241,9 @@ Reports are read-only and calculated from persisted order data.
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/reports/summary` | Retrieve revenue and order counts grouped by status |
-| GET | `/reports/top-items` | Retrieve the most-ordered menu items |
-| GET | `/reports/restaurants` | Retrieve revenue grouped by restaurant |
+| GET | `/reports/summary` | Order counts per status, and revenue from delivered orders |
+| GET | `/reports/top-items` | Most sold menu items, from delivered orders |
+| GET | `/reports/restaurants` | Delivered orders and revenue per restaurant |
 
 Reporting is accessible through Swagger at http://localhost:8000/docs.
 Users must authenticate as an administrator to access these endpoints.
@@ -267,7 +272,7 @@ The application serves a cohesive, responsive frontend under the `/ui` path pref
 - **Management**: [http://127.0.0.1:8000/ui/manage.html](http://127.0.0.1:8000/ui/manage.html) — Create and update restaurants and menu items (restaurant owners and admin only).
 
 ### Delivery Management
-- **Delivery Management**: [http://127.0.0.1:8000/ui/orders.html](http://127.0.0.1:8000/ui/orders.html) — Create deliveries, assign available drivers, and start and complete deliveries through individual order details (restaurant owners and admin only).
+- **Order and Delivery Management**: [http://127.0.0.1:8000/ui/orders.html](http://127.0.0.1:8000/ui/orders.html) — Move orders to preparing or ready, cancel placed orders, create deliveries, assign available drivers, and start and complete deliveries through individual order details (restaurant owners and admin only).
 
 ## Data
 The seed data lives in `data/`:
@@ -287,11 +292,9 @@ just uses the repo's own `data/` folder by default.
 ## Run the tests
 With the virtual environment active, from the project root, run:
 
-pytest -v
-
-or
-
+```bash
 pytest -q
+```
 
 Tests never touch the real data file. Before each test runs, a fixture
 copies the data into a temporary folder (using pytest's `tmp_path`) and
@@ -314,6 +317,15 @@ In `/docs`, sign in with `/auth/login`, copy the `session_id`, and paste it into
 **Demo accounts** (password `Password123!`): `admin@uberate.test` (admin), `owner.sushi@uberate.test` and `owner.pizza@uberate.test` (owners), `alex@uberate.test` and `blake@uberate.test` (customers), `former@uberate.test` (deactivated).
 
 **Where it's enforced:** passwords are hashed in `app/core/security.py`; who is calling and their role are checked in `app/api/role_checks.py`; which restaurant an owner may change is checked in the services.
+
+## Known limitations
+
+- All data is stored in local JSON files. There is no database, so the app is not ready for real production use or for many users at once.
+- There is no locking on the JSON files. Two requests changing the same file at the same moment could overwrite each other's change.
+- Passwords are hashed with bcrypt, but the password rule is weak (5 to 20 characters, no other requirements) and there is no limit on failed sign-in attempts.
+- The frontend was not the focus of the project. It is a simple HTML and JavaScript interface over the API.
+- There is no payment step. Placing an order does not charge the customer.
+- Drivers are demo records in `data/drivers.json`. There is no driver account or driver app.
 
 ## Repository structure
 
@@ -343,6 +355,9 @@ In `/docs`, sign in with `/auth/login`, copy the `session_id`, and paste it into
 |   |   |- docker-compose.yml
 |   |   |- nginx.conf
 |   |- PROVENANCE.md
+|- .github/
+|   |- workflows/
+|   |   |- python-app.yml
 |- frontend/
 |   |- js/
 |   |- account.html
