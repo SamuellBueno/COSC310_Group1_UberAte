@@ -245,6 +245,16 @@ Reports are read-only and calculated from persisted order data.
 | GET | `/reports/top-items` | Most sold menu items, from delivered orders |
 | GET | `/reports/restaurants` | Delivered orders and revenue per restaurant |
 
+#### Report rules
+- Only `delivered` orders count towards revenue, items sold and restaurant totals. Cancelled orders never count.
+- With no orders, `/reports/summary` returns zero counts and `0.0` revenue, and the other two reports return an empty list `[]`.
+ 
+#### Tie handling
+Ties are always broken the same way (`app/services/report_service.py`):
+- `/reports/top-items` is sorted by quantity sold, highest first. Items with the same quantity are ordered by item name, A to Z.
+- `/reports/restaurants` is sorted by revenue, highest first. Restaurants with the same revenue are ordered by restaurant name, A to Z.
+- `/reports/summary` is not a ranking (one count per status), so it has no ties.
+
 Reporting is accessible through Swagger at http://localhost:8000/docs.
 Users must authenticate as an administrator to access these endpoints.
 There is no dedicated reporting page in the frontend.
