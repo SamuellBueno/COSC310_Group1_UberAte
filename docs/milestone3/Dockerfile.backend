@@ -6,7 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ ./app/
-COPY data/ ./data/
+COPY docs/milestone3/data/ ./data/
 COPY frontend/ ./frontend/
 
 ENV COSC310_DATA_DIR=/app/data
