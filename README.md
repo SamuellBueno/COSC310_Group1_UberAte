@@ -337,6 +337,8 @@ In `/docs`, sign in with `/auth/login`, copy the `session_id`, and paste it into
 - There is no payment step. Placing an order does not charge the customer.
 - Drivers are demo records in `data/drivers.json`. There is no driver account or driver app.
 
+See [docs/architecture.md](docs/architecture.md) for the full architecture, order and delivery rules, how report ties are broken, the undo steps for failed saves, and more known limitations.
+
 ## Repository structure
 
 ```text
@@ -364,6 +366,7 @@ In `/docs`, sign in with `/auth/login`, copy the `session_id`, and paste it into
 |   |   |- Dockerfile.frontend
 |   |   |- docker-compose.yml
 |   |   |- nginx.conf
+|   |- architecture.md
 |   |- PROVENANCE.md
 |- .github/
 |   |- workflows/
